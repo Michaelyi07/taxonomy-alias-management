@@ -45,6 +45,9 @@ def upgrade() -> None:
         *_base_columns(),
     )
     op.create_index("ix_taxonomy_tags_dictionary_id", "taxonomy_tags", ["dictionary_id"])
+    op.create_index("uq_taxonomy_tags_dict_name", "taxonomy_tags",
+                    ["dictionary_id", "name"], unique=True,
+                    postgresql_where=sa.text("deleted_at IS NULL"))
     op.create_table(
         "taxonomy_tag_aliases",
         sa.Column("id", sa.Uuid(), primary_key=True),
@@ -58,6 +61,9 @@ def upgrade() -> None:
     op.create_index("ix_taxonomy_tag_aliases_tag_id", "taxonomy_tag_aliases", ["tag_id"])
     op.create_index("ix_taxonomy_tag_aliases_dictionary_id", "taxonomy_tag_aliases",
                     ["dictionary_id"])
+    op.create_index("uq_taxonomy_tag_aliases_dict_alias", "taxonomy_tag_aliases",
+                    ["dictionary_id", "alias"], unique=True,
+                    postgresql_where=sa.text("deleted_at IS NULL"))
 
 
 def downgrade() -> None:

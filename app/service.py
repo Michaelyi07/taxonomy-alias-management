@@ -49,7 +49,7 @@ def validate_no_cross_tag_conflict(
     db: Session, dictionary_id: uuid.UUID, tag_id: uuid.UUID, aliases: list[str]
 ) -> None:
     """同一字典内：别名不得与其他标签的名称或其他标签的别名重复（本标签自身除外）。"""
-    lowered = {a.casefold() for a in aliases}
+    lowered = {a.lower() for a in aliases}
     # 其他标签的名称
     names = db.scalars(
         select(TaxonomyTag.name).where(
@@ -58,7 +58,7 @@ def validate_no_cross_tag_conflict(
             TaxonomyTag.deleted_at.is_(None),
         )
     ).all()
-    hit = next((n for n in names if n.casefold() in lowered), None)
+    hit = next((n for n in names if n.lower() in lowered), None)
     if hit is not None:
         raise AliasValidationError(f"别名与其他标签的名称重复: {hit}")
     # 其他标签的别名
@@ -69,7 +69,7 @@ def validate_no_cross_tag_conflict(
             TaxonomyTagAlias.deleted_at.is_(None),
         )
     ).all()
-    hit = next((a for a in alias_rows if a.casefold() in lowered), None)
+    hit = next((a for a in alias_rows if a.lower() in lowered), None)
     if hit is not None:
         raise AliasValidationError(f"别名与其他标签的别名重复: {hit}")
 

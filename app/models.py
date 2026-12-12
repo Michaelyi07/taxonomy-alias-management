@@ -13,8 +13,11 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, String, Uuid, func
+import sqlalchemy as sa
+from sqlalchemy import DateTime, ForeignKey, Index, String, Uuid, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+sa_text = sa.text
 
 
 def utcnow() -> datetime:
@@ -55,8 +58,10 @@ class TaxonomyDictionary(Base, OrgMixin, TimestampMixin, SoftDeleteMixin):
 class TaxonomyTag(Base, OrgMixin, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "taxonomy_tags"
     __table_args__ = (
-        # 同一字典内未删除标签名唯一（别名查重的基准之一）
-        {"comment": "标签表：同一字典内 name 唯一（未删除行）"},
+        # 同一字典内未删除标签名唯一（数据库级约束，别名查重的基准之一）
+        Index("uq_taxonomy_tags_dict_name", "dictionary_id", "name", unique=True,
+              postgresql_where=sa_text("deleted_at IS NULL"),
+              sqlite_where=sa_text("deleted_at IS NULL")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -71,6 +76,12 @@ class TaxonomyTag(Base, OrgMixin, TimestampMixin, SoftDeleteMixin):
 
 class TaxonomyTagAlias(Base, OrgMixin, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "taxonomy_tag_aliases"
+    __table_args__ = (
+        # 同一字典内未删除别名唯一（数据库级约束，防并发重复）
+        Index("uq_taxonomy_tag_aliases_dict_alias", "dictionary_id", "alias", unique=True,
+              postgresql_where=sa_text("deleted_at IS NULL"),
+              sqlite_where=sa_text("deleted_at IS NULL")),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4)

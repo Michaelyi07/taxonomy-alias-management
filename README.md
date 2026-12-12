@@ -1,5 +1,8 @@
 # Taxonomy Aliases — 同义词与别名管理（会员空间平台 · 字典与标签中心）
 
+仓库：<https://github.com/Michaelyi07/taxonomy-alias-management>（本 README 所在仓库；
+平台交付方式条款允许「代码：GitHub 仓库或 PR 链接」，本单为自包含独立仓库交付）。
+
 实现别名管理：`PUT /api/taxonomy/tags/{id}/aliases` 覆盖式更新别名列表 +
 `normalize(dict, text)` 归一函数。自包含模块（依赖：无，可先 mock），
 测试在真实 PostgreSQL 16 上实跑通过（8/8）。

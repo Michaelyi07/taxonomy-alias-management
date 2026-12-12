@@ -33,12 +33,14 @@ def engine():
 
 @pytest.fixture()
 def session(engine):
+    from sqlalchemy import delete
+
     Session = sessionmaker(bind=engine)
     s = Session()
     yield s
     s.rollback()
     for model in (TaxonomyTagAlias, TaxonomyTag, TaxonomyDictionary):
-        s.query(model).delete()
+        s.execute(delete(model))
     s.commit()
     s.close()
 

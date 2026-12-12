@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-12T05:39:16+00:00",
+  "ts": "2026-12-12T06:44:10+00:00",
   "http": 200,
   "raw": {
     "success": true,
@@ -9,22 +9,22 @@
         {
           "check": "critic:correctness",
           "verdict": "fail",
-          "detail": "The solution uses a `dict_id` for normalization but the ticket requires a function `normalize(dict, text)` where `dict` implies the dictionary object/name, creating an interface mismatch. More critically, the cross-tag conflict logic requires checking against 'other tags' names and aliases, but the provided logic description implies it checks against a set of names/aliases; if the dictionary conta"
+          "detail": "The solution fails Acceptance Criterion 3 by using the generic validation error status 422 for the >15 aliases case, which is indistinguishable from the 'alias > 20 chars' validation failure; however, the most critical defect on the correctness lens is that the `normalize` function's exact-match logic fails for multi-word aliases (e.g., 'Gold Partner') if the input text is not an exact whole-word "
         },
         {
           "check": "critic:reproducibility",
           "verdict": "fail",
-          "detail": "The solution fails the reproducibility lens by providing only live-run evidence (8 passed tests, migration logs) without the required deterministic, offline-runnable example or self-test. The tests rely on a real PostgreSQL instance (verified via `psql` and version checks) and require the `DATABASE_URL` environment variable, which must be supplied by the user, but the delivered artifact lacks an o"
+          "detail": "The solution relies on an external GitHub repository that is not guaranteed to be public or accessible, and while it claims offline determinism via SQLite fallback, the acceptance criteria are explicitly tested against a 'real PostgreSQL 16' instance in the primary verification, creating a discrepancy between the claimed reproducible environment and the actual test environment for the core DB-spec"
         },
         {
           "check": "critic:safety",
           "verdict": "fail",
-          "detail": "The solution uses exact-match normalization instead of substring or fuzzy matching, which fails the functional requirement of mapping extracted terms (often phrases containing the alias) to standard tags, leading to silent data inconsistency in the AI pipeline."
+          "detail": "The case-insensitive comparison of aliases without normalizing Unicode normalization (e.g., NFKC) or whitespace creates a safety gap where visually identical but byte-different synonyms (like full-width vs half-width characters) can coexist, leading to ambiguous normalization results that could cause incorrect data mapping in downstream AI and search pipelines."
         }
       ],
       "critic": {
         "passed": false,
-        "score": 3,
+        "score": 4,
         "blocked_by": [
           "correctness",
           "reproducibility"

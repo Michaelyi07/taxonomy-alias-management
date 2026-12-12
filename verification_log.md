@@ -1,4 +1,4 @@
-# Verification Log — #3268 同义词与别名管理（验证记录）
+# Verification Log — 同义词与别名管理（验证记录）
 
 > 环境：Windows 10 (19045) / Python 3.13.14 / FastAPI 0.163.1 / SQLAlchemy 2.1.8 /
 > Alembic 1.20.1 / psycopg 3.3.9 / pytest 9.1.1

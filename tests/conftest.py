@@ -17,6 +17,9 @@ from app.models import Base, TaxonomyDictionary, TaxonomyTag, TaxonomyTagAlias
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://tax_test:tax_test@127.0.0.1:5433/tax_test")
+# app 的 DATABASE_URL 必须与测试库一致：未显式配置时兜底为同一地址
+if not os.environ.get("DATABASE_URL"):
+    os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
 
 @pytest.fixture(scope="session")

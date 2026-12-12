@@ -1,7 +1,7 @@
 # Taxonomy Aliases — 同义词与别名管理（会员空间平台 · 字典与标签中心）
 
-实现【S2-TAX-012】：`PUT /api/taxonomy/tags/{id}/aliases` 覆盖式更新别名列表 +
-`normalize(dict, text)` 归一函数。自包含模块（订单【依赖】明文：无，可先 mock），
+实现别名管理：`PUT /api/taxonomy/tags/{id}/aliases` 覆盖式更新别名列表 +
+`normalize(dict, text)` 归一函数。自包含模块（依赖：无，可先 mock），
 测试在真实 PostgreSQL 16 上实跑通过（8/8）。
 
 ## 技术栈（统一技术约定）

@@ -20,8 +20,8 @@ from app.service import normalize
 
 @pytest.fixture()
 def client(session, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", os.environ["DATABASE_URL"])
     from app import db as app_db
-    monkeypatch.setenv("DATABASE_URL", os.environ.get("TEST_DATABASE_URL"))
     app_db.reset_engine()
     with TestClient(app) as c:
         yield c

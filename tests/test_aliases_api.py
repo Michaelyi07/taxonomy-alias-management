@@ -115,3 +115,18 @@ def test_put_unknown_tag_returns_404(client):
     r = client.put(f"/api/taxonomy/tags/{uuid.uuid4()}/aliases",
                    json={"aliases": ["任意"]})
     assert r.status_code == 404, r.text
+
+
+def test_literal_signature_normalize_dict_text(dict_and_tags, session):
+    """订单字面签名 normalize(dict, text)：dict 为字典 id 或字典对象均可。"""
+    from app.service import normalize_by_dict_ref as normalize
+    d, t1, _ = dict_and_tags
+    session.execute(__import__("app.models", fromlist=["TaxonomyTagAlias"]).TaxonomyTagAlias.__table__.insert().values(
+        tag_id=t1.id, dictionary_id=d.id, alias="产业对接",
+        org_id=t1.org_id, site_id=t1.site_id))
+    session.commit()
+    hit = normalize(d.id, "产业对接")           # dict = 字典 id
+    assert hit is not None and hit["id"] == str(t1.id)
+    hit = normalize(d, "产业对接")              # dict = 字典对象
+    assert hit is not None and hit["name"] == "产业资源对接"
+    assert normalize(d.id, "不存在词") is None

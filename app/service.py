@@ -138,3 +138,23 @@ def normalize(
             return {"id": str(tag.id), "name": tag.name,
                     "dictionary_id": str(tag.dictionary_id), "matched_by": "alias"}
     return None
+
+
+def normalize_by_dict_ref(dict_ref, text: str) -> dict | None:
+    """订单字面签名 normalize(dict, text) 的独立入口。
+
+    dict_ref 可以是字典 id（UUID/str）或带 .id 的字典对象；内部自管会话
+    （DATABASE_URL 环境变量，惰性引擎），便于 AI 抽取管线直接调用：
+        from app.service import normalize_by_dict_ref as normalize
+        normalize(dict_id_or_obj, extracted_word)
+    命中返回标准标签 dict，未命中返回 None（空）。
+    """
+    from . import db as _db  # 惰性引擎会话
+
+    dict_id = dict_ref.id if hasattr(dict_ref, "id") else dict_ref
+    _db.get_engine()
+    session = _db._SessionLocal()
+    try:
+        return normalize(session, dict_id, text)
+    finally:
+        session.close()

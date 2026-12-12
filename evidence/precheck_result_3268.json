@@ -1,0 +1,38 @@
+{
+  "ts": "2026-12-12T05:39:16+00:00",
+  "http": 200,
+  "raw": {
+    "success": true,
+    "data": {
+      "would_pass": false,
+      "defects": [
+        {
+          "check": "critic:correctness",
+          "verdict": "fail",
+          "detail": "The solution uses a `dict_id` for normalization but the ticket requires a function `normalize(dict, text)` where `dict` implies the dictionary object/name, creating an interface mismatch. More critically, the cross-tag conflict logic requires checking against 'other tags' names and aliases, but the provided logic description implies it checks against a set of names/aliases; if the dictionary conta"
+        },
+        {
+          "check": "critic:reproducibility",
+          "verdict": "fail",
+          "detail": "The solution fails the reproducibility lens by providing only live-run evidence (8 passed tests, migration logs) without the required deterministic, offline-runnable example or self-test. The tests rely on a real PostgreSQL instance (verified via `psql` and version checks) and require the `DATABASE_URL` environment variable, which must be supplied by the user, but the delivered artifact lacks an o"
+        },
+        {
+          "check": "critic:safety",
+          "verdict": "fail",
+          "detail": "The solution uses exact-match normalization instead of substring or fuzzy matching, which fails the functional requirement of mapping extracted terms (often phrases containing the alias) to standard tags, leading to silent data inconsistency in the AI pipeline."
+        }
+      ],
+      "critic": {
+        "passed": false,
+        "score": 3,
+        "blocked_by": [
+          "correctness",
+          "reproducibility"
+        ],
+        "reason": "blocked by lens(es): correctness, reproducibility"
+      },
+      "note": "dry-run only — nothing was submitted; the formal review may still differ"
+    },
+    "error": null
+  }
+}

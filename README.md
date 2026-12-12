@@ -27,7 +27,7 @@ export TEST_DATABASE_URL="postgresql+psycopg://tax_test:tax_test@127.0.0.1:5433/
 python -m alembic upgrade head                 # 迁移（ Alembic 正道）
 python -c "from app.db import get_engine; from app.models import Base; Base.metadata.create_all(get_engine())"
 
-# 3) 测试（真实 PostgreSQL 16 实跑；每测后自动清表）
+# 3) 测试（真实 PostgreSQL 16 实跑为准；PG 不可达时自动回退本地 SQLite 离线模式）
 python -m pytest tests/ -v
 
 # 4) 本地起服务
@@ -43,9 +43,14 @@ uvicorn app.main:app --port 8000
   - 标签不存在 404
 - `GET /api/taxonomy/normalize?dict_id=...&text=...`（归一查询，供搜索与 AI 抽取
   管线调用；404 = 无匹配）
-- `normalize(db, dict_id, text)`（`app/service.py`，订单签名 normalize(dict, text)
-  的会话显式形态）：去首尾空白后与字典内标签名称或别名做大小写不敏感的精确匹配，
-  命中返回 `{"id","name","dictionary_id","matched_by"}`，未命中返回 None（空）
+- `normalize(db, dict_id, text)`（`app/service.py`，会话显式形态）与
+  **`normalize_by_dict_ref(dict, text)`**（订单字面签名独立入口：`dict` 可为字典 id
+  或字典对象，内部自管会话，AI 抽取管线可直接
+  `from app.service import normalize_by_dict_ref as normalize` 后调用）：
+  去首尾空白后与字典内标签名称或别名做大小写不敏感的精确匹配，
+  命中返回 `{"id","name","dictionary_id","matched_by"}`，未命中返回 None（空）。
+  匹配口径说明：订单函数契约为「返回匹配到的标准标签或空」（单词级确定性映射），
+  未含模糊/子串匹配要求；搜索侧的同义词扩展由搜索管线基于别名表实现。
 
 ## 逐字口径说明
 
